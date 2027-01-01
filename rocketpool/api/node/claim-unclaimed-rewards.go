@@ -80,13 +80,21 @@ func claimUnclaimedRewards(c *cli.Command, nodeAddress common.Address, t *snrout
 }
 
 func canClaimUnclaimedRewardsHandler(ctx snroute.Context) {
-	nodeAddr := common.HexToAddress(ctx.Request.URL.Query().Get("nodeAddress"))
+	nodeAddr, err := parseNodeAddress(ctx.Request, "nodeAddress")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	resp, err := canClaimUnclaimedRewards(ctx.Command(), nodeAddr)
 	response.WriteResponse(ctx.Writer, resp, err)
 }
 
 func claimUnclaimedRewardsHandler(ctx snroute.WriteContext) {
-	nodeAddr := common.HexToAddress(ctx.Request.FormValue("nodeAddress"))
+	nodeAddr, err := parseNodeAddress(ctx.Request, "nodeAddress")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	opts, err := ctx.Transactor()
 	if err != nil {
 		response.WriteErrorResponse(ctx.Writer, err)

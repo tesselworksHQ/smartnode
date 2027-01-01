@@ -554,7 +554,11 @@ func recoverHandler(ctx snroute.WriteContext) {
 
 func searchAndRecoverHandler(ctx snroute.WriteContext) {
 	mnemonic := ctx.Request.FormValue("mnemonic")
-	address := common.HexToAddress(ctx.Request.FormValue("address"))
+	address, err := parseAddress(ctx.Request, "address")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	skipRecovery := ctx.Request.FormValue("skipValidatorKeyRecovery") == "true"
 	allowPartial := ctx.Request.FormValue("allowPartial") == "true"
 	resp, err := withRecoveryLock("wallet recover --address", func() (*api.SearchAndRecoverWalletResponse, error) {

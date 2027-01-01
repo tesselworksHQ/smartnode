@@ -203,7 +203,11 @@ func testRecoverHandler(ctx snroute.Context) {
 
 func testSearchAndRecoverHandler(ctx snroute.Context) {
 	mnemonic := ctx.Request.FormValue("mnemonic")
-	address := common.HexToAddress(ctx.Request.FormValue("address"))
+	address, err := parseAddress(ctx.Request, "address")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	skipRecovery := ctx.Request.FormValue("skipValidatorKeyRecovery") == "true"
 	resp, err := withRecoveryLock("wallet test-recovery --address", func() (*api.SearchAndRecoverWalletResponse, error) {
 		return testSearchAndRecoverWalletWithParams(ctx.Command(), mnemonic, address, skipRecovery)

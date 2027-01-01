@@ -332,13 +332,21 @@ func getUseLatestDelegateHandler(ctx snroute.Context) {
 }
 
 func canDelegateUpgradeHandler(ctx snroute.Context) {
-	address := common.HexToAddress(ctx.Request.URL.Query().Get("address"))
+	address, err := parseAddress(ctx.Request, "address")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	resp, err := canDelegateUpgrade(ctx.Command(), address)
 	response.WriteResponse(ctx.Writer, resp, err)
 }
 
 func delegateUpgradeHandler(ctx snroute.WriteContext) {
-	address := common.HexToAddress(ctx.Request.FormValue("address"))
+	address, err := parseAddress(ctx.Request, "address")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	opts, err := ctx.Transactor()
 	if err != nil {
 		response.WriteErrorResponse(ctx.Writer, err)
