@@ -7,11 +7,23 @@ import (
 
 	"github.com/ethereum/go-ethereum/common"
 
+	cliutils "github.com/rocket-pool/smartnode/rocketpool-cli/cli"
 	"github.com/rocket-pool/smartnode/rocketpool-cli/cli/color"
 	"github.com/rocket-pool/smartnode/shared/services/rocketpool"
 )
 
 func testRecovery(mnemonic, addressFlag string, skipValidatorKeyRecovery bool, derivationPath string, walletIndex uint, yes bool) error {
+
+	// Check the address first: HexToAddress would turn a typo into some other
+	// address, and the search would only fail minutes later, after the mnemonic
+	var address common.Address
+	if addressFlag != "" {
+		var err error
+		address, err = cliutils.ValidateAddress("address", strings.TrimSpace(addressFlag))
+		if err != nil {
+			return err
+		}
+	}
 
 	// Only check client status when testing validator key recovery
 	rp := rocketpool.NewClient()
@@ -98,8 +110,6 @@ func testRecovery(mnemonic, addressFlag string, skipValidatorKeyRecovery bool, d
 
 	// Check for a search-by-address operation
 	if addressFlag != "" {
-		// Get the address to search for
-		address := common.HexToAddress(addressFlag)
 		fmt.Printf("Searching for the derivation path and index for wallet %s...\nNOTE: this may take several minutes depending on how large your wallet's index is.\n", address.Hex())
 
 		if !skipValidatorKeyRecovery {

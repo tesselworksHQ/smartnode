@@ -67,7 +67,11 @@ func resolveEnsNameHandler(ctx snroute.Context) {
 }
 
 func reverseResolveEnsNameHandler(ctx snroute.Context) {
-	addr := common.HexToAddress(ctx.Request.URL.Query().Get("address"))
+	addr, err := parseNodeAddress(ctx.Request, "address")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	resp, err := reverseResolveEnsName(ctx.Command(), addr)
 	response.WriteResponse(ctx.Writer, resp, err)
 }

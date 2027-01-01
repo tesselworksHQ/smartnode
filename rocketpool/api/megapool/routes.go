@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"net/http"
 	"strconv"
+	"strings"
+
+	"github.com/ethereum/go-ethereum/common"
 
 	"github.com/rocket-pool/smartnode/rocketpool/api/response"
 	"github.com/rocket-pool/smartnode/rocketpool/api/snroute"
@@ -86,6 +89,17 @@ func parseBool(r *http.Request, name string) (bool, error) {
 		return false, &response.BadRequestError{Err: fmt.Errorf("invalid %s: %s", name, raw)}
 	}
 	return v, nil
+}
+
+// Read a required, nonzero address param. common.HexToAddress never fails: it
+// pads or truncates malformed hex into some other address and turns a missing
+// value into the zero address.
+func parseAddress(r *http.Request, name string) (common.Address, error) {
+	raw := strings.TrimSpace(r.FormValue(name))
+	if !common.IsHexAddress(raw) || common.HexToAddress(raw) == (common.Address{}) {
+		return common.Address{}, &response.BadRequestError{Err: fmt.Errorf("invalid %s '%s': a nonzero address is required", name, raw)}
+	}
+	return common.HexToAddress(raw), nil
 }
 
 func parseWei(r *http.Request, name string) (units.Wei, error) {

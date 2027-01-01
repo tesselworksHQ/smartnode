@@ -175,12 +175,16 @@ func verifyPerformanceHandler(ctx snroute.Context) {
 		response.WriteErrorResponse(ctx.Writer, err)
 		return
 	}
-	// megapoolAddress is optional; zero address means "use the node's own megapool".
+	// megapoolAddress is optional; leaving it out means "use the node's own megapool".
+	// A malformed value must not silently become the zero address (the node's own
+	// megapool) or a padded address of some other megapool.
 	var megapoolAddr common.Address
-	if raw := ctx.Request.URL.Query().Get("megapoolAddress"); raw != "" {
-		megapoolAddr = common.HexToAddress(raw)
-	} else if raw := ctx.Request.FormValue("megapoolAddress"); raw != "" {
-		megapoolAddr = common.HexToAddress(raw)
+	if strings.TrimSpace(ctx.Request.FormValue("megapoolAddress")) != "" {
+		megapoolAddr, err = parseAddress(ctx.Request, "megapoolAddress")
+		if err != nil {
+			response.WriteErrorResponse(ctx.Writer, err)
+			return
+		}
 	}
 	resp, err := verifyPerformance(ctx.Command(), megapoolAddr, targets, startEpoch, endEpoch)
 	response.WriteResponse(ctx.Writer, resp, err)

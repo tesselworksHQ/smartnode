@@ -54,7 +54,11 @@ func masquerade(c *cli.Command, address common.Address, observe bool) (*api.Masq
 }
 
 func masqueradeHandler(ctx snroute.WriteContext) {
-	address := common.HexToAddress(ctx.Request.FormValue("address"))
+	address, err := parseAddress(ctx.Request, "address")
+	if err != nil {
+		response.WriteErrorResponse(ctx.Writer, err)
+		return
+	}
 	observe := ctx.Request.FormValue("observe") == "true"
 	resp, err := masquerade(ctx.Command(), address, observe)
 	response.WriteResponse(ctx.Writer, resp, err)
